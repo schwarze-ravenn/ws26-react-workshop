@@ -5,15 +5,18 @@ interface GpsCoordinatesProps {
 }
 
 export function GpsCoodinates({ tripName }: GpsCoordinatesProps) {
-  const { gpsCoordinates, isLoading } = useGpsCoordinates(tripName);
+  const { data, isLoading, error } = useGpsCoordinates(tripName);
+  const coordinates = data?.results?.[0];
 
+  if (!tripName.trim()) return <p>Enter a trip name to find GPS coordinates.</p>;
   if (isLoading) return <p>Loading GPS coordinates...</p>;
-  if (!gpsCoordinates) return <p>GPS coordinates not found</p>;
+  if (error) return <p role="alert">Could not load GPS coordinates.</p>;
+  if (!coordinates) return <p>GPS coordinates not found.</p>;
 
   return (
     <>
-      <p>Latitude: {gpsCoordinates.latitude}</p>
-      <p>Longitude: {gpsCoordinates.longitude}</p>
+      <p>Latitude: {coordinates.latitude}</p>
+      <p>Longitude: {coordinates.longitude}</p>
     </>
   );
 }

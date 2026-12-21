@@ -5,5 +5,14 @@ export const Route = createFileRoute("/")({
 });
 
 function RouteComponent() {
-  return <Link to="/trip-overview">View Trip Overview</Link>;
+  return (
+    <>
+      <p>
+        <Link to="/trip-overview">View Trip Overview</Link>
+      </p>
+      <p>
+        <Link to="/trip-form">Plan a new trip</Link>
+      </p>
+    </>
+  );
 }

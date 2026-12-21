@@ -1,33 +1,31 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 
-interface GpsCoordinatesOutput {
-    gpsCoordinates: { latitude: number; longitude: number } | undefined;
-    isLoading: boolean;
+interface GeocodingResult {
+  latitude: number;
+  longitude: number;
 }
 
-export const useGpsCoordinates = (tripName: string): GpsCoordinatesOutput => {
-    const [gpsCoordinates, setGpsCoordinates] = useState<{ latitude: number; longitude: number }>();
-    const [isLoading, setIsLoading] = useState(true);
+interface GeocodingResponse {
+  results?: GeocodingResult[];
+}
 
-    useEffect(() => {
-        const getGeoLocationFromName = async (name: string) => {
-            const urlParams = `?name=${name}`;
-            const response = await fetch(`https://geocoding-api.open-meteo.com/v1/search${urlParams}`);
-            const json = await response.json();
-            return json;
-        };
+export const useGpsCoordinates = (tripName: string) => {
+  const name = tripName.trim();
 
-        getGeoLocationFromName(tripName).then((data) => {
-            const { latitude, longitude } = data.results[0];
-            setGpsCoordinates({ latitude, longitude });
-            setIsLoading(false);
-            console.log("gps data:", data);
-        });
+  return useQuery({
+    queryKey: ["gps-coordinates", name],
+    enabled: name.length > 0,
+    queryFn: async (): Promise<GeocodingResponse> => {
+      const params = new URLSearchParams({ name });
+      const response = await fetch(
+        `https://geocoding-api.open-meteo.com/v1/search?${params.toString()}`,
+      );
 
-        return () => {
-            // clean up
-        };
-    }, [tripName]);
+      if (!response.ok) {
+        throw new Error("Unable to load GPS coordinates.");
+      }
 
-    return { gpsCoordinates, isLoading };
+      return (await response.json()) as GeocodingResponse;
+    },
+  });
 };

@@ -1,51 +1,28 @@
-import { type JSX, type PropsWithChildren, type SubmitEvent } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useForm } from "react-hook-form";
+import { TripFields, type TripFormValues } from "./TripFields";
 import { useTrips } from "../store/useTrips";
-import { Link } from "@tanstack/react-router";
-// import type { Trip } from "../_mocks_/trips";
 
-type TripFormProps = { formFields: JSX.Element };
-
-export function TripForm({ formFields }: TripFormProps) {
+export function TripForm() {
   const addTrip = useTrips((state) => state.addTrip);
+  const trips = useTrips((state) => state.trips);
+  const navigate = useNavigate();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<TripFormValues>();
 
-  const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    //   const errors = validateForm();
-    //   if (errors !== true) {
-    //     alert(`Form has errors: ${formErrors.name}`);
-    //     return;
-    //   }
-    addTrip({
-      id: 5,
-      name: "abc",
-      date: "2027-01-01",
-      description: "new trip",
-      length: 10,
-    });
-    alert("Form submitted!");
+  const onSubmit = (values: TripFormValues) => {
+    const id = trips.reduce((maxId, trip) => Math.max(maxId, trip.id), 0) + 1;
+    addTrip({ ...values, id });
+    void navigate({ to: "/trip-overview" });
   };
 
-  //   const [formModel, setFormModel] = useState<Omit<Trip, "id">>({
-  //     name: "",
-  //     date: "",
-  //     description: "",
-  //     length: 0,
-  //   });
-  //   const [formErrors, setFormErrors] = useState<Partial<Record<keyof Trip, string>>>({});
-
-  //   const validateForm = () => {
-  //     if (!formModel.name) {
-  //       const newErrors = { ...formErrors, name: "Trip name is required!" };
-  //       setFormErrors(newErrors);
-  //       return newErrors;
-  //     }
-  //     return true;
-  //   };
-
   return (
-    <form onSubmit={handleSubmit}>
-      {formFields}
-      <button type="submit">Submit</button>
+    <form onSubmit={handleSubmit(onSubmit)} noValidate>
+      <TripFields register={register} errors={errors} />
+      <button type="submit">Create trip</button>
       <Link to="/trip-overview">Back to List</Link>
     </form>
   );
